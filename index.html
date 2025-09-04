@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>非科学者が人類の難問を解く：スマホ最適化版（修正版）</title>
+  <style>
+    :root {
+      --fg:#1f2937; --bg:#ffffff; --acc:#1e40af; --soft:#eef2ff; --card:#f8fafc;
+      --border:#d0d7e2; --muted:#6b7280; --warn:#b91c1c; --ok:#065f46;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg:#e6edf3; --bg:#0d1117; --acc:#8ab4ff; --soft:#0f1c2e; --card:#0d1320; --border:#243041; --muted:#9aa4b2; --warn:#fca5a5; --ok:#34d399; }
+    }
+    html,body { margin:0; padding:0; background:var(--bg); color:var(--fg); font-family:"Hiragino Sans","Noto Sans JP",system-ui,Arial,sans-serif; line-height:1.8; }
+    header { padding:16px 20px; position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--border); z-index:10; }
+    h1 { margin:0 0 6px; font-size:22px; }
+    .meta { color:var(--muted); font-size:13px; }
+    main { padding:16px; }
+    .toc { display:flex; gap:8px; overflow:auto; white-space:nowrap; padding-bottom:8px; border-bottom:1px dashed var(--border); }
+    .toc a { font-size:13px; color:var(--acc); text-decoration:none; background:var(--soft); padding:6px 10px; border-radius:999px; }
+    section { margin:20px 0; }
+    h2 { font-size:18px; border-left:4px solid var(--acc); padding-left:10px; margin:14px 0; }
+    p,li { font-size:15px; }
+    .highlight { background:var(--card); border:1px solid var(--border); border-left:4px solid var(--acc); padding:10px; border-radius:10px; }
+    .grid { display:grid; grid-template-columns:1fr; gap:12px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; }
+    .card-head h3 { margin:6px 0; font-size:16px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; margin-right:6px; }
+    .badge.gold { background:#fde68a; color:#7a4d00; }
+    .badge.silver { background:#e5e7eb; color:#374151; }
+    .badge.bronze { background:#f1d6bc; color:#6b3f12; }
+    details summary { cursor:pointer; color:var(--acc); }
+    details .body { margin-top:8px; font-size:14px; }
+    .svgbox { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:8px; }
+    .zoomable { width:100%; height:auto; }
+    .hint { font-size:12px; color:var(--muted); margin-top:4px; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,.8); display:none; align-items:center; justify-content:center; z-index:50; }
+    .modal img, .modal svg { max-width:95vw; max-height:85vh; background:#fff; border-radius:8px; }
+    .modal.show { display:flex; }
+    .mini-card { border:1px solid var(--border); border-radius:10px; padding:10px; background:var(--card); }
+    .mini-card h4 { margin:4px 0 6px; }
+    .mc-row { font-size:14px; }
+    footer { padding:24px; text-align:center; color:var(--muted); }
+    /* new: section summaries */
+    .summary { background:var(--card); border:1px dashed var(--border); border-radius:10px; padding:8px 10px; margin:10px 0; }
+    .summary b { color:var(--acc); }
+    /* new: alerts */
+    .alert { border-radius:10px; padding:10px; margin:10px 0; }
+    .alert.warn { background:#fff1f2; border:1px solid #fecdd3; color:var(--warn); }
+    .alert.ok { background:#ecfeff; border:1px solid #bae6fd; color:var(--ok); }
+    /* new: roadmap */
+    .roadmap { display:grid; grid-template-columns:1fr; gap:10px; }
+    .step { border-left:4px solid var(--acc); background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px; }
+    .step h3 { margin:0 0 6px; font-size:16px; }
+    /* small caption */
+    .cap { font-size:12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>非科学者が人類の難問を解く：スマホ最適化版（修正版）</h1>
+    <div class="meta">最終更新：2025年9月4日（高・中優先度の修正を反映）</div>
+    <nav class="toc">
+      <a href="#bg">背景</a>
+      <a href="#findings">発見</a>
+      <a href="#patterns">パターン</a>
+      <a href="#ai">AIの役割</a>
+      <a href="#p6">賞金プラットフォーム</a>
+      <a href="#roadmap">実装ロードマップ</a>
+      <a href="#ops">資金・運営</a>
+      <a href="#p7">翻訳工場</a>
+      <a href="#appendix">付録</a>
+    </nav>
+  </header>
+  <main>
+    <section id="bg">
+      <h2>背景（機会損失と回避策）</h2>
+      <ul class="summary">
+        <li><b>要点：</b>「出会い×AI×興味」が噛み合えば非専門家でも難問に貢献。</li>
+        <li><b>問題：</b>三要素が揃わないことで大きな機会損失が生じている。</li>
+        <li><b>解：</b>回避策として「6：賞金プラットフォーム」「7：翻訳工場」を提示。</li>
+      </ul>
+      <div class="highlight">
+        <b>命題：</b>「<u>問題との出会い</u> × <u>AIの活用</u> × <u>興味の方向</u>」の3つが噛み合えば、非科学者でも人類にとって重要な難問を解ける。<br/>
+        逆に、この3要素が噛み合わないだけで<b>解けたはずの問題が解かれない＝機会損失</b>が発生する。
+      </div>
+      <ul>
+        <li>遊び/日常の延長でも難問が解かれ得る（Foldit, reCAPTCHA）。</li>
+        <li>公開挑戦は非専門家の技術と協働を動員（Polymath, Netflix Prize, Planet Hunters）。</li>
+        <li>興味の追求が後から学術的意義として評価（Galaxy Zoo, ハルヒ問題）。</li>
+        <li>群衆協働は膨大な作業・計算を分散処理（OSM, Folding@home, eBird）。</li>
+      </ul>
+    </section>
+
+    <section id="findings">
+      <h2>主要発見（事実）</h2>
+      <ul class="summary">
+        <li><b>要点：</b>成果化には検証パイプラインと評価器/データ/再現手順が鍵。</li>
+        <li><b>価値：</b>報酬・承認・物語性が参加の持続性を生む。</li>
+      </ul>
+      <ul>
+        <li>専門家の<b>検証・承認のパイプライン</b>が最終成果化の鍵。</li>
+        <li><b>評価器/データ/再現手順</b>が揃うと、非専門家も参加しやすい。</li>
+        <li><b>報酬・承認・物語性</b>が持続的な参加を生む。</li>
+      </ul>
+    </section>
+
+    <section id="patterns">
+      <h2>出会いのパターンと成立条件</h2>
+      <ul class="summary">
+        <li><b>要点：</b>4パターン（無自覚/挑戦/副産物/群衆）を整理し、AIの役割を紐づけ。</li>
+        <li><b>使い方：</b>各パターンに合わせてUIと評価法を最適化する。</li>
+      </ul>
+      <div class="grid">
+        <div class="card">
+          <div class="pill">パターン① 無自覚に解いた</div>
+          <ul>
+            <li><b>条件：</b>ゲーム化/日常化、即時フィードバック、検証パイプライン。</li>
+            <li><b>AI：</b>難所サジェスト、解候補評価、探索剪定。</li>
+            <li><b>例：</b>Foldit / reCAPTCHA</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="pill">パターン② 未解決と知って挑戦</div>
+          <ul>
+            <li><b>条件：</b>課題の明示、客観評価、報酬/承認、協働の場。</li>
+            <li><b>AI：</b>ベースライン、メタ最適化、アブレーション自動化。</li>
+            <li><b>例：</b>Polymath / Netflix Prize / Planet Hunters</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="pill">パターン③ 興味の追求→後から評価</div>
+          <ul>
+            <li><b>条件：</b>自由な遊び場、データ公開、拾い上げの仕組み。</li>
+            <li><b>AI：</b>異常検知/可視化、事後検証。</li>
+            <li><b>例：</b>Galaxy Zoo / ハルヒ問題</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="pill">パターン④ 群衆協働として貢献</div>
+          <ul>
+            <li><b>条件：</b>タスク分解、技術基盤、即時ニーズ、可視化。</li>
+            <li><b>AI：</b>品質管理、合成データ、統合最適化。</li>
+            <li><b>例：</b>OSM Haiti / Safecast / Folding@home / eBird</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai">
+      <h2>AIの役割（マッチング・解法・検証）</h2>
+      <ul class="summary">
+        <li><b>要点：</b>出会い最適化／解法補助／検証自動化を担うが、<u>AIはあくまで補助</u>。</li>
+        <li><b>重要：</b>最終的な検証・承認は専門家が行う。</li>
+      </ul>
+      <ul>
+        <li><b>出会いの最適化：</b>嗜好×技能×時間に基づく課題推薦。</li>
+        <li><b>解法の補助：</b>探索・生成・定理証明・最適化・分散計算の編成。</li>
+        <li><b>検証の自動化：</b>評価器・再現パイプライン・リーク検出・形式検証。</li>
+      </ul>
+      <div class="alert warn"><b>AIの限界とリスク：</b> データ・評価器への依存、バイアス、ハルシネーション、計算資源制約、リーク/過学習。<br/>これらは<b>専門家レビュー・監査ログ・独立再現</b>で抑制する。</div>
+      <div class="alert ok"><b>運用原則：</b>「AI支援＋専門家最終承認」の二段階モデル／試験環境→本番環境の段階移行／全提出物の追跡可能な証跡（データ版・コード版・乱数種）。</div>
+    </section>
+
+    <section id="p6">
+      <h2>6. 「AIで解いたら1億円」賞金プラットフォーム（想定：SoftBank/孫氏）</h2>
+      <ul class="summary">
+        <li><b>要点：</b>課題をGold/Silver/Bronzeに分級し、公平な評価器・審査で運用。</li>
+        <li><b>新規：</b><u>資金・運営モデル</u>と<u>段階試験（Bronze→Silver→Gold）</u>を明記。</li>
+      </ul>
+      <div class="svgbox">
+        <div onclick="openModal('svg1')" role="button" class="hint">図をタップして拡大</div>
+        <div id="svg1">
+          <svg class="zoomable" viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="940" height="400" rx="12" ry="12" fill="#ffffff" stroke="#cbd5ff"/>
+            <rect x="40" y="40" width="180" height="70" rx="8" fill="#e8f0ff" stroke="#6d8cff"/>
+            <text x="130" y="80" text-anchor="middle" font-size="14" fill="#1a3d7c">スポンサー
+SoftBank / 孫正義（想定）</text>
+            <rect x="270" y="40" width="220" height="70" rx="8" fill="#eef7ff" stroke="#6d8cff"/>
+            <text x="380" y="80" text-anchor="middle" font-size="14" fill="#1a3d7c">課題カタログ
+（Gold/Silver/Bronze）</text>
+            <rect x="540" y="40" width="180" height="70" rx="8" fill="#eef7ff" stroke="#6d8cff"/>
+            <text x="630" y="80" text-anchor="middle" font-size="14" fill="#1a3d7c">評価器・データ
+再現パイプライン</text>
+            <rect x="750" y="40" width="170" height="70" rx="8" fill="#eef7ff" stroke="#6d8cff"/>
+            <text x="835" y="80" text-anchor="middle" font-size="14" fill="#1a3d7c">審査・監査
+（不正対策）</text>
+            <rect x="40" y="150" width="250" height="90" rx="8" fill="#fff8e1" stroke="#f5c156"/>
+            <text x="165" y="185" text-anchor="middle" font-size="14" fill="#7a4d00">参加者（非専門家/ゲーマー/研究者）</text>
+            <text x="165" y="205" text-anchor="middle" font-size="12" fill="#7a4d00">AIクレジット / メンタリング</text>
+            <rect x="330" y="150" width="250" height="90" rx="8" fill="#f1ffe8" stroke="#66bf6a"/>
+            <text x="455" y="185" text-anchor="middle" font-size="14" fill="#1f5f2b">提出：コード・モデル・証拠ログ</text>
+            <rect x="620" y="150" width="300" height="90" rx="8" fill="#e8f0ff" stroke="#6d8cff"/>
+            <text x="770" y="185" text-anchor="middle" font-size="14" fill="#1a3d7c">リーダーボード & 進歩賞</text>
+            <rect x="40" y="270" width="880" height="110" rx="8" fill="#f9f9ff" stroke="#cbd5ff"/>
+            <text x="480" y="300" text-anchor="middle" font-size="14" fill="#1a3d7c">成果の社会実装</text>
+          </svg>
+        </div>
+      </div>
+      <p class="meta">Gold=1億円、Silver/Bronze/Progressの段階賞。計算リソース配布や上限設定で公平性を担保。</p>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <div class="badge gold">Gold</div>
+            <h3>G1：乱流サブグリッドモデル</h3>
+            <div class="meta">流体力学 / 数値解析</div>
+            <div class="value">🎯 人類にとって嬉しいこと：燃料消費削減・CO₂大幅削減（航空機・船舶・発電の効率改善）</div>
+          </div>
+          <details>
+            <summary>詳細（問題文・評価方法を表示）</summary>
+            <div class="body">
+              <div><b>問題文：</b>大規模乱流シミュレーションにおけるサブグリッドスケールモデルの誤差を削減し、安定性を保証する新しい手法を見つける。</div>
+              <div><b>評価方法：</b>DNS基準で誤差≤X%、保存則・安定性のチェックを通過</div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="badge gold">Gold</div>
+            <h3>G2：固体電解質材料探索</h3>
+            <div class="meta">材料科学 / エネルギー</div>
+            <div class="value">🎯 人類にとって嬉しいこと：安全・高効率電池→EV/再エネ普及を加速</div>
+          </div>
+          <details>
+            <summary>詳細（問題文・評価方法を表示）</summary>
+            <div class="body">
+              <div><b>問題文：</b>高いイオン伝導率・広い安定性窓・合成可能性を満たす固体電解質候補材料を探索する。</div>
+              <div><b>評価方法：</b>DFT近似＋実験再現による確認</div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="badge gold">Gold</div>
+            <h3>G3：災害時物流計画</h3>
+            <div class="meta">最適化 / 社会インフラ</div>
+            <div class="value">🎯 人類にとって嬉しいこと：命を救い、被災者の生活再建を早める</div>
+          </div>
+          <details>
+            <summary>詳細（問題文・評価方法を表示）</summary>
+            <div class="body">
+              <div><b>問題文：</b>大規模災害時の救援物資配送の遅延を最小化し、頑健性の高い物流計画を自動生成。</div>
+              <div><b>評価方法：</b>確率的VRPモデルで平均配送時間Δ%改善、頑健性指数↑</div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="badge silver">Silver</div>
+            <h3>S1：系外惑星トランジット検出</h3>
+            <div class="meta">天文学 / データ解析</div>
+            <div class="value">🎯 人類にとって嬉しいこと：第二の地球探索を加速</div>
+          </div>
+          <details>
+            <summary>詳細（問題文・評価方法を表示）</summary>
+            <div class="body">
+              <div><b>問題文：</b>光度曲線データから新規系外惑星を既知SOTA超えの精度・偽陽性率で検出。</div>
+              <div><b>評価方法：</b>公開光度データ＋自動検証システムで評価</div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="badge silver">Silver</div>
+            <h3>S2：RNA二次構造設計</h3>
+            <div class="meta">生命科学 / 合成生物学</div>
+            <div class="value">🎯 人類にとって嬉しいこと：RNA医薬・ワクチンの迅速開発</div>
+          </div>
+          <details>
+            <summary>詳細（問題文・評価方法を表示）</summary>
+            <div class="body">
+              <div><b>問題文：</b>ターゲット構造を満たすRNA配列を自動設計し、実験で高成功率を示す。</div>
+              <div><b>評価方法：</b>折り畳みシミュレーション＋実験適合率で評価</div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="badge silver">Silver</div>
+            <h3>S3：医用画像アノテ省力化</h3>
+            <div class="meta">医療AI / 画像解析</div>
+            <div class="value">🎯 人類にとって嬉しいこと：診断スピード向上・医療格差縮小</div>
+          </div>
+          <details>
+            <summary>詳細（問題文・評価方法を表示）</summary>
+            <div class="body">
+              <div><b>問題文：</b>医用画像のアノテーションを効率化し、Gold基準の80%コストで同等精度を達成。</div>
+              <div><b>評価方法：</b>AUC・感度・特異度をGold Standardと比較</div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="badge bronze">Bronze</div>
+            <h3>B1：交通信号最適化</h3>
+            <div class="meta">都市交通 / 最適化</div>
+            <div class="value">🎯 人類にとって嬉しいこと：渋滞・CO₂・事故の削減</div>
+          </div>
+          <details>
+            <summary>詳細（問題文・評価方法を表示）</summary>
+            <div class="body">
+              <div><b>問題文：</b>都市全体の交通信号を最適化し、平均遅延を削減。</div>
+              <div><b>評価方法：</b>都市シミュレーション＋実データ検証</div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="badge bronze">Bronze</div>
+            <h3>B2：地図の自動更新</h3>
+            <div class="meta">地理情報 / コンピュータビジョン</div>
+            <div class="value">🎯 人類にとって嬉しいこと：災害や新開発地域の即時反映</div>
+          </div>
+          <details>
+            <summary>詳細（問題文・評価方法を表示）</summary>
+            <div class="body">
+              <div><b>問題文：</b>衛星画像から地図を自動更新し、更新ラグを1/10に短縮。</div>
+              <div><b>評価方法：</b>衛星画像→OSM差分検出アルゴリズム</div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="badge bronze">Bronze</div>
+            <h3>B3：形式化証明チャレンジ</h3>
+            <div class="meta">数学 / 計算機証明</div>
+            <div class="value">🎯 人類にとって嬉しいこと：研究の再現性と信頼性の向上</div>
+          </div>
+          <details>
+            <summary>詳細（問題文・評価方法を表示）</summary>
+            <div class="body">
+              <div><b>問題文：</b>指定定理をLean等で完全形式化し、機械で自動検証可能に。</div>
+              <div><b>評価方法：</b>形式検証システムで自動採点</div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="badge bronze">Bronze</div>
+            <h3>B4：公共契約の異常検知</h3>
+            <div class="meta">社会科学 / データ分析</div>
+            <div class="value">🎯 人類にとって嬉しいこと：税金の無駄削減・公共サービス向上</div>
+          </div>
+          <details>
+            <summary>詳細（問題文・評価方法を表示）</summary>
+            <div class="body">
+              <div><b>問題文：</b>公共契約データから異常や不正兆候を検出。</div>
+              <div><b>評価方法：</b>再現率・精度で基準超え、反例審査</div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <h2>実装ロードマップ（Bronze → Silver → Gold）</h2>
+      <ul class="summary">
+        <li><b>狙い：</b>理想論から実装へ。<u>小さく始め、検証して拡張</u>する。</li>
+      </ul>
+      <div class="roadmap">
+        <div class="step">
+          <h3>Phase 0：準備（~90日）</h3>
+          <ul>
+            <li>分野選定：<b>都市交通・公共データ</b>のBronze課題から開始</li>
+            <li>評価器の固定化：データ、指標、採点コード、再現手順の公開</li>
+            <li>ガバナンス：倫理・監査委員会の設置、提出ログ仕様の策定</li>
+          </ul>
+          <div class="cap">KPI：評価器の妥当性（異常検知・リーク検出の通過率）</div>
+        </div>
+        <div class="step">
+          <h3>Phase 1：パイロット（90〜180日）</h3>
+          <ul>
+            <li>Bronze課題2〜3件で公開コンテスト</li>
+            <li>「AI支援＋専門家承認」二段階審査の運用テスト</li>
+            <li>参加者支援：計算クレジット上限、メンタリング枠、進歩賞</li>
+          </ul>
+          <div class="cap">KPI：再現合格率、参加継続率、上位解の多様性</div>
+        </div>
+        <div class="step">
+          <h3>Phase 2：拡張（〜12ヶ月）</h3>
+          <ul>
+            <li>Silverへ拡張（天文・バイオ等）、課題の恒常化</li>
+            <li>スポンサー多角化と持続財源の確保</li>
+            <li>成果の社会実装（自治体・研究機関との共同実装）</li>
+          </ul>
+          <div class="cap">KPI：実装件数、社会便益推計、外部資金額</div>
+        </div>
+        <div class="step">
+          <h3>Phase 3：Gold挑戦</h3>
+          <ul>
+            <li>乱流・材料・災害物流など高難度領域へ</li>
+            <li>形式検証・実験再現の外部第三者審査を標準化</li>
+          </ul>
+          <div class="cap">KPI：学術成果・実験再現成功・政策実装</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ops">
+      <h2>資金・運営モデル（現実性の補強）</h2>
+      <ul class="summary">
+        <li><b>資金源：</b>企業CSR/ESG、政府助成、公的研究費、クラウドファンディング、大学・財団連携。</li>
+        <li><b>運営体制：</b>スポンサー・評価機関・技術基盤・倫理監査の役割分担を明確化。</li>
+      </ul>
+      <div class="grid">
+        <div class="card">
+          <h3>資金ストック＆フロー</h3>
+          <ul>
+            <li>基本賞金基金：企業CSR＋財団寄付</li>
+            <li>テーマ枠：行政補助（社会課題領域）</li>
+            <li>参加支援：計算クレジット（クラウド企業協賛）</li>
+            <li>進歩賞：スポンサー共同拠出</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>役割分担</h3>
+          <ul>
+            <li><b>スポンサー：</b>課題テーマ提案・賞金拠出・成果実装の窓口</li>
+            <li><b>評価機関：</b>評価器開発・指標設計・独立再現</li>
+            <li><b>技術基盤：</b>データホスティング・リーダボ・提出ログの検証</li>
+            <li><b>倫理監査：</b>プライバシー・バイアス・安全審査</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>監査と透明性</h3>
+          <ul>
+            <li>全提出物の<b>証跡</b>（データ版・コード版・乱数種）を保管</li>
+            <li>審査プロセスの公開ログ（タイムスタンプ・担当・結論）</li>
+            <li>反例・異議申立の手続と期限を明文化</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="p7">
+      <h2>7. 専門家同士の翻訳工場（PDE→幾何解析 等）</h2>
+      <ul class="summary">
+        <li><b>要点：</b>原問題を形式化し、別分野へ翻訳→評価器で検証→成果取り込み。</li>
+        <li><b>新規：</b>AI補助の前提に<b>専門家最終承認</b>を明記。</li>
+      </ul>
+      <div class="svgbox">
+        <div onclick="openModal('svg2')" role="button" class="hint">図をタップして拡大</div>
+        <div id="svg2">
+          <svg class="zoomable" viewBox="0 0 960 460" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="940" height="440" rx="12" ry="12" fill="#ffffff" stroke="#cbd5ff"/>
+            <rect x="30" y="40" width="170" height="70" rx="8" fill="#fff0f0" stroke="#ff9b9b"/>
+            <text x="115" y="75" text-anchor="middle" font-size="14" fill="#8b1f1f">原問題
+（例：PDE/数論/材料）</text>
+            <rect x="220" y="40" width="190" height="70" rx="8" fill="#f0fff4" stroke="#7ed38a"/>
+            <text x="315" y="75" text-anchor="middle" font-size="14" fill="#1f5f2b">形式化・制約
+（Lean/Isabelle/仕様）</text>
+            <rect x="430" y="40" width="200" height="70" rx="8" fill="#eef7ff" stroke="#6d8cff"/>
+            <text x="530" y="75" text-anchor="middle" font-size="14" fill="#1a3d7c">翻訳マッピング
+（PDE→幾何/最適輸送 等）</text>
+            <rect x="650" y="40" width="270" height="70" rx="8" fill="#fff8e1" stroke="#f5c156"/>
+            <text x="785" y="75" text-anchor="middle" font-size="14" fill="#7a4d00">評価器・ベンチマーク
+（CFD/DFT/都市シム/数論検証）</text>
+            <rect x="30" y="140" width="260" height="90" rx="8" fill="#e8f0ff" stroke="#6d8cff"/>
+            <text x="160" y="175" text-anchor="middle" font-size="14" fill="#1a3d7c">ゲーム化・可視化UI</text>
+            <rect x="320" y="140" width="290" height="90" rx="8" fill="#e8f0ff" stroke="#6d8cff"/>
+            <text x="465" y="175" text-anchor="middle" font-size="14" fill="#1a3d7c">AI支援（推薦・探索・証明・生成）</text>
+            <rect x="630" y="140" width="290" height="90" rx="8" fill="#e8f0ff" stroke="#6d8cff"/>
+            <text x="775" y="175" text-anchor="middle" font-size="14" fill="#1a3d7c">安全審査・倫理</text>
+            <rect x="30" y="260" width="890" height="110" rx="8" fill="#f9f9ff" stroke="#cbd5ff"/>
+            <text x="475" y="295" text-anchor="middle" font-size="14" fill="#1a3d7c">公開：課題ID・データ・評価器・再現手順</text>
+            <rect x="30" y="380" width="890" height="50" rx="8" fill="#f0fff4" stroke="#7ed38a"/>
+            <text x="475" y="410" text-anchor="middle" font-size="14" fill="#1f5f2b">成果取り込み：論文化・OSS・共同特許・政策実装</text>
+          </svg>
+        </div>
+      </div>
+      <ul>
+        <li><b>例：流体→幾何解析</b>：乱流サブグリッド誤差最小化を曲率制約付き最適輸送として緩和。</li>
+        <li><b>例：リーマン予想の同値命題</b>：別の解析・統計枠組みに翻訳し、形式検証＋反例探索を可能に。</li>
+      </ul>
+    </section>
+
+    <section id="appendix">
+      <h2>付録：調査レコード（カード表示）</h2>
+      <ul class="summary">
+        <li><b>読み方：</b>各カードは「出会い方／参加主体／一次情報」を簡潔に表示。</li>
+        <li><b>注意：</b>成功事例中心。失敗例・継続性課題は本文「資金・運営」「AIの限界」を参照。</li>
+      </ul>
+      <div class="grid">
+        <div class="mini-card">
+          <h4>Foldit</h4>
+          <div class="mc-row"><b>出会い：</b>オンラインゲームで未解決タンパク質構造を解いた</div>
+          <div class="mc-row"><b>認知：</b>1: 無自覚に解いた</div>
+          <div class="mc-row"><b>主な参加者：</b>Folditプレイヤー＋UW研究者</div>
+          <div class="mc-row"><b>一次/準一次：</b>Nature 2011; UW News</div>
+        </div>
+        <div class="mini-card">
+          <h4>Eterna</h4>
+          <div class="mc-row"><b>出会い：</b>RNA設計ゲームでルール発見</div>
+          <div class="mc-row"><b>認知：</b>2/3: 課題理解×興味</div>
+          <div class="mc-row"><b>主な参加者：</b>プレイヤー＋Stanford</div>
+          <div class="mc-row"><b>一次/準一次：</b>J. Mol. Biol. 2016</div>
+        </div>
+        <div class="mini-card">
+          <h4>Folding@home</h4>
+          <div class="mc-row"><b>出会い：</b>PCの空き時間を分散計算に提供</div>
+          <div class="mc-row"><b>認知：</b>4: 群衆協働</div>
+          <div class="mc-row"><b>主な参加者：</b>世界のボランティア</div>
+          <div class="mc-row"><b>一次/準一次：</b>公式; HPCwire 2020</div>
+        </div>
+        <div class="mini-card">
+          <h4>Galaxy Zoo（Hanny’s Voorwerp）</h4>
+          <div class="mc-row"><b>出会い：</b>分類作業中に新天体を発見</div>
+          <div class="mc-row"><b>認知：</b>3: 興味の副産物</div>
+          <div class="mc-row"><b>主な参加者：</b>H. van Arkel 他</div>
+          <div class="mc-row"><b>一次/準一次：</b>MNRAS; Zooniverse</div>
+        </div>
+        <div class="mini-card">
+          <h4>Planet Hunters（PH1/TESS）</h4>
+          <div class="mc-row"><b>出会い：</b>光度減光パターンの目視発見</div>
+          <div class="mc-row"><b>認知：</b>2: 未解決と知り挑戦</div>
+          <div class="mc-row"><b>主な参加者：</b>市民＋大学</div>
+          <div class="mc-row"><b>一次/準一次：</b>MNRAS 2021; NASA/Yale</div>
+        </div>
+        <div class="mini-card">
+          <h4>Einstein@Home</h4>
+          <div class="mc-row"><b>出会い：</b>分散計算でパルサー探索</div>
+          <div class="mc-row"><b>認知：</b>4: 群衆協働</div>
+          <div class="mc-row"><b>主な参加者：</b>世界のボランティア</div>
+          <div class="mc-row"><b>一次/準一次：</b>Science 2010</div>
+        </div>
+        <div class="mini-card">
+          <h4>Stardust@home</h4>
+          <div class="mc-row"><b>出会い：</b>顕微鏡画像精査で星間塵候補</div>
+          <div class="mc-row"><b>認知：</b>2/3: 好奇心駆動</div>
+          <div class="mc-row"><b>主な参加者：</b>Dusters</div>
+          <div class="mc-row"><b>一次/準一次：</b>Science 2014</div>
+        </div>
+        <div class="mini-card">
+          <h4>Polymath Project</h4>
+          <div class="mc-row"><b>出会い：</b>ブログ公開の問題に協働挑戦</div>
+          <div class="mc-row"><b>認知：</b>2: 未解決と知り挑戦</div>
+          <div class="mc-row"><b>主な参加者：</b>数学者＋アマチュア</div>
+          <div class="mc-row"><b>一次/準一次：</b>Annals; Tao/Gowers</div>
+        </div>
+        <div class="mini-card">
+          <h4>ハルヒの最小超置換</h4>
+          <div class="mc-row"><b>出会い：</b>アニメ視聴順ネタから拡張</div>
+          <div class="mc-row"><b>認知：</b>3: 興味→後に整理</div>
+          <div class="mc-row"><b>主な参加者：</b>匿名有志＋数学者</div>
+          <div class="mc-row"><b>一次/準一次：</b>2018プレプリント; Qiita</div>
+        </div>
+        <div class="mini-card">
+          <h4>reCAPTCHA</h4>
+          <div class="mc-row"><b>出会い：</b>スパム防止入力→古書解読</div>
+          <div class="mc-row"><b>認知：</b>1/4: 無自覚×群衆</div>
+          <div class="mc-row"><b>主な参加者：</b>Webユーザー</div>
+          <div class="mc-row"><b>一次/準一次：</b>Science 2008</div>
+        </div>
+        <div class="mini-card">
+          <h4>Netflix Prize</h4>
+          <div class="mc-row"><b>出会い：</b>公開懸賞で推薦精度10.06%改善</div>
+          <div class="mc-row"><b>認知：</b>2: 未解決と知り挑戦</div>
+          <div class="mc-row"><b>主な参加者：</b>外部混成チーム</div>
+          <div class="mc-row"><b>一次/準一次：</b>公式Wiki; 報道</div>
+        </div>
+        <div class="mini-card">
+          <h4>DARPA 赤い気球</h4>
+          <div class="mc-row"><b>出会い：</b>SNSで目撃情報を収集</div>
+          <div class="mc-row"><b>認知：</b>2/4: 挑戦×群衆</div>
+          <div class="mc-row"><b>主な参加者：</b>MITチーム＋協力者</div>
+          <div class="mc-row"><b>一次/準一次：</b>DARPA; Guardian</div>
+        </div>
+        <div class="mini-card">
+          <h4>ゾディアック340暗号</h4>
+          <div class="mc-row"><b>出会い：</b>アマチュア3名が解読</div>
+          <div class="mc-row"><b>認知：</b>2: 未解決と知り挑戦</div>
+          <div class="mc-row"><b>主な参加者：</b>市民暗号家</div>
+          <div class="mc-row"><b>一次/準一次：</b>FBI声明</div>
+        </div>
+        <div class="mini-card">
+          <h4>Safecast</h4>
+          <div class="mc-row"><b>出会い：</b>市民が放射線を計測・公開</div>
+          <div class="mc-row"><b>認知：</b>4: 群衆協働</div>
+          <div class="mc-row"><b>主な参加者：</b>技術者・住民</div>
+          <div class="mc-row"><b>一次/準一次：</b>論文・NG</div>
+        </div>
+        <div class="mini-card">
+          <h4>OSM Haiti</h4>
+          <div class="mc-row"><b>出会い：</b>被災地地図を即時整備</div>
+          <div class="mc-row"><b>認知：</b>4: 群衆協働</div>
+          <div class="mc-row"><b>主な参加者：</b>OSMコミュニティ</div>
+          <div class="mc-row"><b>一次/準一次：</b>HOT; Guardian</div>
+        </div>
+        <div class="mini-card">
+          <h4>eBird</h4>
+          <div class="mc-row"><b>出会い：</b>野鳥観察の継続投稿</div>
+          <div class="mc-row"><b>認知：</b>4: 群衆協働</div>
+          <div class="mc-row"><b>主な参加者：</b>観鳥家</div>
+          <div class="mc-row"><b>一次/準一次：</b>Cornell; Science</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" onclick="this.classList.remove('show')">
+    <!-- SVG will be cloned here -->
+  </div>
+
+  <footer>© 2025年9月4日 非科学者×AIによる難問解決レポート（スマホ最適化版・修正版）</footer>
+
+  <script>
+    function openModal(id) {
+      const modal = document.getElementById('modal');
+      const src = document.getElementById(id).innerHTML;
+      modal.innerHTML = src;
+      modal.classList.add('show');
+    }
+  </script>
+</body>
+</html>
